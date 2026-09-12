@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Every Rental Has a Shape — NYC Room Type Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ LEFT: SKYLINE / RESULT ============ -->
+  <aside class="hero">
+    <div class="hero-top">
+      <p class="eyebrow">A model trained on NYC listings</p>
+      <h1 class="headline">Every rental<br>has a <em>shape.</em></h1>
+      <p class="tagline">Fill in what's known about a New York City listing. The model will guess whether it's an entire place, a private room, or a shared one — and the skyline will light up to show how sure it is.</p>
+    </div>
+
+    <div class="skyline-wrap">
+      <div class="skyline" id="skyline">
+
+        <div class="building" data-class="Shared room" style="--c: var(--rose); --rows: 6;">
+          <div class="building-tag">
+            <span class="tag-name">Shared room</span>
+            <span class="tag-pct" data-pct>—</span>
+          </div>
+          <svg class="building-svg" viewBox="0 0 100 120" preserveAspectRatio="none">
+            <rect class="shell" x="1.5" y="1.5" width="97" height="117" rx="2"/>
+          </svg>
+        </div>
+
+        <div class="building" data-class="Private room" style="--c: var(--teal); --rows: 8;">
+          <div class="building-tag">
+            <span class="tag-name">Private room</span>
+            <span class="tag-pct" data-pct>—</span>
+          </div>
+          <svg class="building-svg" viewBox="0 0 100 160" preserveAspectRatio="none">
+            <rect class="shell" x="1.5" y="1.5" width="97" height="157" rx="2"/>
+          </svg>
+        </div>
+
+        <div class="building" data-class="Entire home/apt" style="--c: var(--gold); --rows: 10;">
+          <div class="building-tag">
+            <span class="tag-name">Entire home/apt</span>
+            <span class="tag-pct" data-pct>—</span>
+          </div>
+          <svg class="building-svg" viewBox="0 0 100 200" preserveAspectRatio="none">
+            <rect class="shell" x="1.5" y="1.5" width="97" height="197" rx="2"/>
+          </svg>
+        </div>
+
+      </div>
+      <div class="street"></div>
+      <p class="skyline-caption">Windows fill in bottom-up, one building per room type, based on the model's confidence.</p>
+    </div>
+
+    <div class="verdict" id="verdict" hidden>
+      <p class="verdict-label">Best guess</p>
+      <p class="verdict-value" id="verdict-value">—</p>
+    </div>
+
+    <details class="settings">
+      <summary>API endpoint</summary>
+      <label class="settings-row">
+        <span>Server address</span>
+        <input type="text" id="api-base" value="http://127.0.0.1:8000" spellcheck="false" />
+      </label>
+      <p class="settings-hint">Where your FastAPI app is running. Change this if it's not on your machine.</p>
+    </details>
+  </aside>
+
+  <!-- ============ RIGHT: FORM ============ -->
+  <main class="panel">
+    <form id="predict-form" novalidate>
+
+      <div class="panel-head">
+        <h2>Describe the listing</h2>
+        <button type="button" class="ghost-btn" id="example-btn">Try an example</button>
+      </div>
+
+      <fieldset class="group">
+        <legend>Where it is</legend>
+        <div class="row two">
+          <div class="field">
+            <label for="latitude">Latitude</label>
+            <input type="number" id="latitude" step="0.0001" min="-90" max="90" placeholder="40.7128" required />
+          </div>
+          <div class="field">
+            <label for="longitude">Longitude</label>
+            <input type="number" id="longitude" step="0.0001" min="-180" max="180" placeholder="-74.0060" required />
+          </div>
+        </div>
+        <div class="row two">
+          <div class="field">
+            <label for="neighbourhood_group">Borough</label>
+            <select id="neighbourhood_group" required></select>
+          </div>
+          <div class="field">
+            <label for="neighbourhood">Neighbourhood</label>
+            <input type="text" id="neighbourhood" list="neighbourhood-list" placeholder="Start typing…" required autocomplete="off" />
+            <datalist id="neighbourhood-list"></datalist>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Money &amp; rules</legend>
+        <div class="row two">
+          <div class="field">
+            <label for="price">Price per night ($)</label>
+            <input type="number" id="price" min="1" step="1" placeholder="150" required />
+          </div>
+          <div class="field">
+            <label for="minimum_nights">Minimum nights</label>
+            <input type="number" id="minimum_nights" min="1" max="365" step="1" placeholder="3" required />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Track record</legend>
+        <div class="row two">
+          <div class="field">
+            <label for="number_of_reviews">Total reviews</label>
+            <input type="number" id="number_of_reviews" min="0" step="1" placeholder="24" required />
+          </div>
+          <div class="field">
+            <label for="reviews_per_month">Reviews per month</label>
+            <input type="number" id="reviews_per_month" min="0" step="0.01" placeholder="1.2" required />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Host &amp; availability</legend>
+        <div class="row two">
+          <div class="field">
+            <label for="calculated_host_listings_count">Host's other listings</label>
+            <input type="number" id="calculated_host_listings_count" min="0" step="1" placeholder="1" required />
+          </div>
+          <div class="field">
+            <label for="availability_365">Available days / year</label>
+            <input type="range" id="availability_365" min="0" max="365" step="1" value="180" />
+            <output for="availability_365" id="availability_365_out">180</output>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="submit-row">
+        <button type="submit" class="primary-btn" id="submit-btn">
+          <span class="btn-label">Predict room type</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+
+    </form>
+  </main>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
