@@ -164,7 +164,12 @@
   const STORAGE_KEY = "nyc_predictor_api_base";
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) apiBaseInput.value = saved;
+    const isStaleLocalAddress = saved && /^(https?:\/\/)?(127\.0\.0\.1|localhost)/i.test(saved);
+    if (saved && !isStaleLocalAddress) {
+      apiBaseInput.value = saved;
+    } else if (isStaleLocalAddress) {
+      localStorage.removeItem(STORAGE_KEY);
+    }
   } catch (e) { /* localStorage unavailable, ignore */ }
 
   apiBaseInput.addEventListener("change", () => {
